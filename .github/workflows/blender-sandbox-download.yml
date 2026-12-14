@@ -1,0 +1,36 @@
+name: Blender sandbox download
+on:
+  push:
+    branches: [blender-sandbox-download-20261214]
+    paths: ['.github/workflows/blender-sandbox-download.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download official Linux Blender archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p blender-artifact
+          for version in 5.3.0 4.5.3; do
+            series="${version%.*}"
+            url="https://download.blender.org/release/Blender${series}/blender-${version}-linux-x64.tar.xz"
+            if curl --fail --location --retry 1 --connect-timeout 15 --max-time 180 "$url" -o blender-artifact/blender.tar.xz; then
+              printf '%s\n' "$url" > blender-artifact/source.txt
+              xz -t blender-artifact/blender.tar.xz
+              sha256sum blender-artifact/blender.tar.xz
+              exit 0
+            fi
+          done
+          exit 1
+      - name: Upload Linux Blender archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-linux
+          path: blender-artifact/
+          compression-level: 0
+          retention-days: 1
