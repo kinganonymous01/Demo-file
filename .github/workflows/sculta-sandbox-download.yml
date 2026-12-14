@@ -1,0 +1,20 @@
+name: Sculta sandbox download
+on:
+  push:
+    branches: [blender-sandbox-download-20261214]
+    paths: ['.github/workflows/sculta-sandbox-download.yml']
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          curl --fail --location --retry 2 https://github.com/wrong-nebula/sculta/releases/download/v0.4.7/sculta-sandbox-linux-x86_64.zip -o sculta.zip
+          unzip -t sculta.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sculta-linux
+          path: sculta.zip
+          retention-days: 1
